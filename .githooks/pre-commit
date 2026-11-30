@@ -1,5 +1,5 @@
 #!/bin/sh
-# Format and fix staged files with Biome and re-stage them. Bypass with --no-verify.
+# Format and fix staged files with Biome and re-stage them.
 # A checkout without dependencies installed commits as is.
 [ -e node_modules/.bin/biome ] || exit 0
 bunx biome check --write --staged --no-errors-on-unmatched || exit 1
