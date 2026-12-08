@@ -74,8 +74,8 @@ import { BASE_USDC, Clanker, TAX_ADDRESSES, type ClankerTokenV5 } from 'clanker-
 import { Clanker as ClankerV4 } from 'clanker-sdk/v4';
 import { Clanker as ClankerV3 } from 'clanker-sdk/v3';
 
-// V4 extensions for existing tokens and presales
-import { fetchAirdropProofs, claimAirdrop, buyIntoPresale, endPresale, claimTokens } from 'clanker-sdk/v4/extensions';
+// V4 extensions for existing tokens and presale refunds
+import { fetchAirdropProofs, claimAirdrop, endPresale, withdrawFromPresale, claimTokens } from 'clanker-sdk/v4/extensions';
 ```
 
 ## V5 Token Configuration
@@ -135,7 +135,7 @@ await clanker.updateMetadata({ token: '0x...', metadata: JSON.stringify({ descri
 - Each V5 write has matching `get…Transaction` and `…Simulate` methods.
 - The protocol takes 10% of the tax, at least 0.5% and at most 1% of the trade. At the default 1% tax it takes half the tax.
 
-For an existing V4 token, use `clanker-sdk/v4` with the same method names, plus `claimVaultedTokens`. For an existing presale, use the presale functions in `clanker-sdk/v4/extensions`. New presales are closed.
+For an existing V4 token, use `clanker-sdk/v4` with the same method names, plus `claimVaultedTokens`. Clanker v4 is closed to new launches. Existing v4 tokens keep trading and claiming fees. New presales are closed, and a running presale cannot deploy its token: `endPresale` reverts with `Deprecated()`. Three days after its end time, `endPresale` marks the presale failed, and buyers get their ETH back with `withdrawFromPresale` from `clanker-sdk/v4/extensions`. Tokens of presales that already deployed stay claimable with `claimTokens`.
 
 ## Error Handling Pattern
 

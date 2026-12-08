@@ -67,7 +67,9 @@ Run `clanker-sdk <command> --help` for details on any command.
 
 Use `clanker-sdk/v5` for launches on Base, BNB Chain, Monad, X Layer, Robinhood, Arc, and Elysium. Elysium has no public RPC: pass your own RPC URL with the exported `elysium` chain, or `--rpc` in the CLI. Clanker no longer supports new launches on Ethereum, Arbitrum, and Unichain. See [the V5 guide](./docs/v5.md), including how the tax is split, and [the dev-buy example](./examples/v5/deploy.ts).
 From version 5, the V3 and V4 launch methods, including `startPresale`, throw.
-Claims, reward changes, metadata updates, vault claims, and running presales of existing tokens do not change.
+Clanker v4 is closed to new launches. Existing v4 tokens keep trading and claiming fees.
+Claims, reward changes, metadata updates, and vault claims of existing tokens do not change.
+A v4 presale cannot deploy its token any more: `endPresale` deploys through the closed v4 factory, so it reverts with `Deprecated()`. Three days after its end time, `endPresale` marks the presale failed instead, and buyers get their ETH back with `withdrawFromPresale`. See [the presale examples](./examples/v4/presale/README.md).
 
 Set `PRIVATE_KEY` in the environment, then run this script:
 

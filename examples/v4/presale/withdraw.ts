@@ -7,9 +7,12 @@ import { Clanker } from '../../../src/v4/index.js';
 /**
  * Withdraw From Presale Example
  *
- * This example demonstrates how to withdraw ETH from an active presale.
- * This is useful if you want to reduce or remove your contribution before the presale ends.
- * Note: You can only withdraw from presales that are still ACTIVE (not ended or failed).
+ * This example demonstrates how to withdraw ETH from a presale.
+ * Withdraw from an ACTIVE presale to reduce or remove your contribution before its end time,
+ * or from a FAILED presale to get your ETH back.
+ *
+ * Clanker v4 is closed to new launches, so a presale that has not ended cannot deploy its token.
+ * Three days after its end time, end.ts marks it failed, and buyers withdraw here.
  */
 
 const CHAIN = base;
