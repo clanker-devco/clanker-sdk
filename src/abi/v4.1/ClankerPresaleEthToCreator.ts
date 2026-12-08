@@ -843,6 +843,7 @@ export const Clanker_PresaleEthToCreator_v4_1_abi = [
     inputs: [{ name: 'allowedAmount', type: 'uint256', internalType: 'uint256' }],
   },
   { type: 'error', name: 'AllowlistNotEnabled', inputs: [] },
+  { type: 'error', name: 'Deprecated', inputs: [] },
   { type: 'error', name: 'EthTransferFailed', inputs: [] },
   { type: 'error', name: 'InsufficientBalance', inputs: [] },
   { type: 'error', name: 'InvalidClankerFee', inputs: [] },

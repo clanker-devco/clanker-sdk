@@ -28,6 +28,13 @@ export class ClankerError extends Error {
   }
 }
 
+/** `Deprecated()`: a factory with `setDeprecated(true)` rejects new launches. */
+const factoryClosed: ClankerErrorData = {
+  type: 'state',
+  label: 'This Clanker factory is closed to new launches. Use Clanker V5.',
+  rawName: 'Deprecated',
+};
+
 const SignatureToError: Record<`0x${string}`, ClankerErrorData> = {
   '0x7e5ba1ad': {
     type: 'state',
@@ -39,9 +46,11 @@ const SignatureToError: Record<`0x${string}`, ClankerErrorData> = {
     label: 'Too little received (likely dev buy).',
     rawName: 'V4TooLittleReceived',
   },
+  '0xc73b9d7c': factoryClosed,
 };
 
 const ErrorMapping: Partial<Record<ClankerErrorName, ClankerErrorData>> = {
+  Deprecated: factoryClosed,
   NoFeesToClaim: {
     type: 'state',
     label: 'No fees to claim',

@@ -2,10 +2,11 @@ import { createPublicClient, createWalletClient, http, isHex, type PublicClient 
 import { privateKeyToAccount } from 'viem/accounts';
 import { base } from 'viem/chains';
 import {
-  claimEth,
   claimTokens,
   getAmountAvailableToClaim,
   getPresale,
+  getPresaleBuys,
+  getWithdrawFromPresaleTransaction,
   PresaleStatus,
 } from '../../../src/v4/extensions/presale.js';
 import { Clanker } from '../../../src/v4/index.js';
@@ -14,8 +15,11 @@ import { Clanker } from '../../../src/v4/index.js';
  * Claim Presale Example
  *
  * This example demonstrates how to claim rewards after a presale has ended:
- * - If successful: Claim your tokens (after lockup period)
- * - If failed: Claim your ETH refund
+ * - If it deployed its token: Claim your tokens (after lockup period)
+ * - If failed: Withdraw your whole contribution
+ *
+ * Clanker v4 is closed to new launches, so only presales that deployed before v4 closed have
+ * tokens to claim. Three days after its end time, end.ts marks an undeployed presale failed.
  */
 
 const CHAIN = base;
@@ -92,19 +96,32 @@ async function claimPresaleExample() {
       console.log(`Transaction: ${CHAIN.blockExplorers.default.url}/tx/${txHash}`);
       console.log(`\n💡 Check your wallet for the tokens at: ${presaleData.deployedToken}`);
     } else if (presaleData.status === PresaleStatus.Failed) {
-      // Failed presale - claim ETH refund
-      console.log('\n❌ Presale failed. Claiming ETH refund...');
-
-      console.log('\n📝 Claiming ETH...');
-      const { txHash, error } = await claimEth({
+      // Failed presale - withdraw the whole contribution (claimEth is for the presale owner)
+      const contribution = await getPresaleBuys({
         clanker,
         presaleId: PRESALE_ID,
+        user: account.address,
+      });
+      if (contribution === 0n) {
+        console.log('\n❌ Presale failed, and you have no ETH left in it.');
+        return;
+      }
+
+      console.log('\n❌ Presale failed. Withdrawing your ETH...');
+      const tx = getWithdrawFromPresaleTransaction({
+        presaleId: PRESALE_ID,
+        amount: contribution,
         recipient: RECIPIENT_ADDRESS,
+        chainId: CHAIN.id,
+      });
+      const txHash = await wallet.writeContract({
+        address: tx.address,
+        abi: tx.abi,
+        functionName: tx.functionName,
+        args: tx.args,
       });
 
-      if (error) throw error;
-
-      console.log(`✅ ETH refund claimed successfully!`);
+      console.log(`✅ ETH withdrawn successfully!`);
       console.log(`Transaction: ${CHAIN.blockExplorers.default.url}/tx/${txHash}`);
       console.log(`\n💡 Your ETH has been refunded to: ${RECIPIENT_ADDRESS}`);
     }
