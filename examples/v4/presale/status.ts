@@ -75,18 +75,27 @@ async function checkPresaleStatusExample() {
     if (presaleData.status === PresaleStatus.NotCreated) {
       console.log('⏳ Presale is not created yet');
     } else if (presaleData.status === PresaleStatus.Active) {
-      console.log('✅ Presale is active - you can buy in using buy.ts');
-      const remaining = presaleData.maxEthGoal - presaleData.ethRaised;
-      console.log(`💰 Remaining capacity: ${formatEth(remaining)} ETH`);
+      console.log(
+        '⚠️  Presale is active, but Clanker v4 is closed to new launches, so its token cannot deploy'
+      );
+      console.log('💡 Buyers can withdraw now with withdraw.ts');
+      console.log(
+        '💡 Three days after the end time, end.ts marks it failed so everyone can withdraw'
+      );
     } else if (
       presaleData.status === PresaleStatus.SuccessfulMinimumHit ||
       presaleData.status === PresaleStatus.SuccessfulMaximumHit
     ) {
-      console.log('⏳ Presale goal met - waiting to be finalized with end.ts or end-early.ts');
+      console.log(
+        '⚠️  Presale goal met, but Clanker v4 is closed to new launches, so its token cannot deploy'
+      );
+      console.log(
+        '💡 Three days after the end time, use end.ts to mark it failed, then withdraw.ts'
+      );
     } else if (presaleData.status === PresaleStatus.Claimable) {
       console.log('🎉 Presale succeeded - use claim.ts to claim tokens');
     } else if (presaleData.status === PresaleStatus.Failed) {
-      console.log('❌ Presale failed - use claim.ts to claim ETH refund');
+      console.log('❌ Presale failed - use withdraw.ts to get your ETH back');
     }
   } catch (error) {
     console.error('❌ Error checking presale status:', error);

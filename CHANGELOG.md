@@ -1,5 +1,10 @@
 # Clanker SDK - Changelog
 
+5.1.1
+- (Fix) Clanker v4 is closed to new launches. Existing v4 tokens keep trading and claiming fees. A v4 factory revert with `Deprecated()` now reads "This Clanker factory is closed to new launches. Use Clanker V5." instead of "Something went wrong". The presale ABI includes the error, so an `endPresale` revert decodes too.
+- (Docs) A v4 presale cannot deploy its token any more: `endPresale` reverts until three days after the end time, then marks the presale failed so buyers withdraw with `withdrawFromPresale`. The presale examples and docs say so, `end-early.ts` is removed, and `claim.ts` refunds a failed presale with `withdrawFromPresale`.
+- (Chore) Remove the unused CLI presale command file, which the CLI never registered.
+
 5.1.0
 - (Chain) Add Elysium (chain id 99901) to `clanker-sdk/v5`, with the default Tax addresses, the `elysium` chain and `ELYSIUM_WHYPE_ADDRESS` from `clanker-sdk`, and `ELYSIUM_CHAIN_ID` and `ELYSIUM_USDC` from `clanker-sdk/v5`. Elysium has no public RPC, so pass your own RPC URL.
 - (Feature) `clanker-sdk deploy --chain elysium` launches with HYPE or USDC. A HYPE dev buy uses the SDK route. A USDC dev buy needs a custom route, because there is no HYPE/USDC pool.

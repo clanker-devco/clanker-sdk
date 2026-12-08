@@ -1,7 +1,11 @@
 # Presale Examples
 
 From version 5, the SDK starts no new presales.
-These examples manage an existing presale. An existing presale keeps its behavior.
+Clanker v4 is closed to new launches. Existing v4 tokens keep trading and claiming fees.
+
+A presale deploys its token through the v4 factory, so a presale that has not ended can no longer deploy: `endPresale` reverts with `Deprecated()`. Three days after the presale's end time, `endPresale` marks the presale failed instead, and buyers get their ETH back with `withdrawFromPresale`. Do not buy into a running presale: the ETH stays locked until the refund opens.
+
+These examples manage an existing presale.
 
 ## Overview
 
@@ -16,13 +20,12 @@ Presales allow token creators to raise ETH before deploying their token. Key fea
 
 ### Basic Presale Flow
 
-1. **`buy.ts`** - Buy into an active presale
-2. **`withdraw.ts`** - Withdraw ETH from an active presale (reduce/remove contribution)
+1. **`buy.ts`** - Buy into an active presale (its token can no longer deploy, see above)
+2. **`withdraw.ts`** - Withdraw ETH from an active or failed presale
 3. **`status.ts`** - Check presale status and user contributions
-4. **`end.ts`** - End a presale (deploys token if successful)
-5. **`end-early.ts`** - ⭐ End a presale early once minimum goal is met (owner only)
-6. **`claim.ts`** - Claim tokens after successful presale
-7. **`claimEth.ts`** - Presale owner claims raised ETH from successful presale
+4. **`end.ts`** - Mark a presale failed three days after its end time, so buyers can withdraw
+5. **`claim.ts`** - Claim tokens from a presale that deployed its token before v4 closed
+6. **`claimEth.ts`** - Presale owner claims raised ETH from a presale that deployed its token
 
 ### Allowlist (Whitelist) Presales
 
@@ -157,24 +160,26 @@ const userContribution = await getPresaleBuys({
 
 ### Ending a Presale
 
-A presale can be ended in three ways:
-1. **Maximum goal reached** - Anyone can call `endPresale` once max ETH is raised
-2. **Duration expired + min goal met** - Anyone can call `endPresale` after time expires
-3. **Early completion** - Presale owner can call `endPresale` early if minimum goal is met
+`endPresale` used to deploy the token. The v4 factory is closed, so any call that would deploy reverts with `Deprecated()`, including an owner's early end.
+
+Three days after the end time, `endPresale` no longer deploys. It marks the presale failed, and anyone can call it with any salt:
 
 ```typescript
 import { endPresale } from 'clanker-sdk/v4/extensions';
 
+// Only after endTime + 3 days. Before that, it reverts with Deprecated().
 const { txHash } = await endPresale({
   clanker,
   presaleId: 1n,
-  salt: zeroHash // Must match the salt used when starting
+  salt: zeroHash
 });
 ```
 
+A presale that missed its minimum goal is failed at its end time, so its buyers can withdraw without this call.
+
 ### Claiming Tokens (Users)
 
-After a successful presale, users can claim their tokens once the lockup period passes:
+For a presale that deployed its token before v4 closed, users can claim their tokens once the lockup period passes:
 
 ```typescript
 import { claimTokens } from 'clanker-sdk/v4/extensions';
@@ -188,7 +193,7 @@ const { txHash } = await claimTokens({
 
 ### Claiming ETH (Presale Owner)
 
-After a successful presale, the presale owner can claim the raised ETH (minus Clanker fee):
+For a presale that deployed its token, the presale owner can claim the raised ETH (minus Clanker fee):
 
 ```typescript
 import { claimEth } from 'clanker-sdk/v4/extensions';
@@ -203,7 +208,7 @@ const { txHash } = await claimEth({
 
 ### Withdrawing From Failed Presale
 
-If a presale fails (minimum goal not met), users can withdraw their ETH:
+If a presale failed (minimum goal not met, or marked failed by `endPresale` three days after its end time), users can withdraw their ETH:
 
 ```typescript
 import { withdrawFromPresale } from 'clanker-sdk/v4/extensions';
@@ -224,26 +229,20 @@ const { txHash } = await withdrawFromPresale({
    ↓
 2. ACTIVE (Status: 1)
    ├─→ Users buy in with ETH
-   ├─→ Users can withdraw ETH (reduce/cancel contribution)
-   └─→ Presale owner can end early if min goal met ⭐
+   └─→ Users can withdraw ETH (reduce/cancel contribution)
    ↓
-3. GOAL CHECK (when ending)
+3. GOAL CHECK (at the end time)
    ├─→ Min goal reached → SuccessfulMinimumHit (Status: 2)
    ├─→ Max goal reached → SuccessfulMaximumHit (Status: 3)
-   └─→ Time expired + min goal not met → Failed (Status: 4)
+   └─→ Min goal not met → Failed (Status: 4)
    ↓
-4. END PRESALE (3 ways to trigger)
-   ├─→ Max goal reached (anyone can end)
-   ├─→ Duration expired + min goal met (anyone can end)
-   └─→ Owner ends early after min goal met (owner only) ⭐
-   ↓
-   ├─→ SUCCESS → Claimable (Status: 5)
-   │   ↓
-   │   - Token deployed
+4. END PRESALE
+   ├─→ Deploy the token: closed. The v4 factory reverts with Deprecated().
+   │   Presales that deployed before v4 closed are Claimable (Status: 5):
    │   - Presale owner can claim raised ETH (minus Clanker fee)
    │   - Users can claim tokens after lockup period
    │
-   └─→ FAILED (Status: 4)
+   └─→ endTime + 3 days passed: endPresale marks the presale FAILED (Status: 4)
        ↓
        - Users can withdraw their ETH contributions
 ```
@@ -268,13 +267,10 @@ bun run examples/v4/presale/withdraw.ts
 # Check status
 bun run examples/v4/presale/status.ts
 
-# End presale (regular)
+# Mark a presale failed three days after its end time
 bun run examples/v4/presale/end.ts
 
-# End presale early (owner only, once min goal met)
-bun run examples/v4/presale/end-early.ts
-
-# Claim rewards
+# Claim tokens
 bun run examples/v4/presale/claim.ts
 
 # Presale owner claims ETH
@@ -289,19 +285,15 @@ bun run examples/v4/presale/manage-allowlist.ts
 
 ## Important Notes
 
-New presales are closed. These notes apply to existing presales.
+New presales are closed, and a presale that has not ended cannot deploy its token. These notes apply to existing presales.
 
 1. **Presale ID**: Each call needs the `presaleId` of the presale. The logs of the transaction that started the presale contain it.
-2. **Salt Consistency**: Use the same `salt` when you end the presale as the salt that started it
-3. **Early Completion**: ⭐ **NEW** - Presale owners can end the presale early once the minimum goal is reached, even if the duration hasn't expired. This allows for faster token deployment when the presale is going well.
-4. **Timing**: Presales can be ended in three ways:
-   - Maximum goal reached (anyone can end)
-   - Duration expired + minimum goal met (anyone can end)
-   - Presale owner ends early after minimum goal met (owner only)
-5. **Early Withdrawal**: Users can withdraw their ETH contributions at any time while the presale is still ACTIVE (before it ends)
-6. **Lockup Period**: Tokens can only be claimed after the lockup period has passed (minimum 7 days required)
-7. **Vesting**: Tokens vest linearly over the vesting duration after lockup
-8. **Allowlists**: If a presale uses an allowlist, only addresses on that allowlist can participate. Allowlists use Merkle trees for efficient verification:
+2. **No deployment**: `endPresale` reverts with `Deprecated()` while it would deploy the token. Three days after the end time it marks the presale failed instead.
+3. **Early Withdrawal**: Users can withdraw their ETH contributions at any time while the presale is still ACTIVE (before its end time)
+4. **Refunds**: After the presale fails, users withdraw their ETH with `withdrawFromPresale`
+5. **Lockup Period**: For a presale that deployed its token, tokens can only be claimed after the lockup period has passed (minimum 7 days required)
+6. **Vesting**: Tokens vest linearly over the vesting duration after lockup
+7. **Allowlists**: If a presale uses an allowlist, only addresses on that allowlist can participate. Allowlists use Merkle trees for efficient verification:
     - Each address has a maximum contribution limit
     - Buyers must provide a Merkle proof when purchasing
     - Presale owners can update the allowlist at any time

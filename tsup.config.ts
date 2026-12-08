@@ -14,7 +14,6 @@ export default defineConfig({
     'src/cli/commands/deploy.ts',
     'src/cli/commands/rewards.ts',
     'src/cli/commands/vault.ts',
-    'src/cli/commands/presale.ts',
     'src/cli/commands/airdrop.ts',
     'src/cli/commands/token.ts',
     'src/cli/commands/setup.ts',

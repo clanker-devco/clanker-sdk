@@ -214,7 +214,12 @@ export function getEndPresaleTransaction({
 /**
  * End a presale and deploy the token
  *
- * A presale can be ended in three scenarios:
+ * Clanker v4 is closed to new launches. The v4 factory reverts with `Deprecated()`, so any
+ * call that would deploy the token reverts. Three days after the presale's end time, this
+ * call marks the presale failed instead of deploying, and buyers withdraw their ETH with
+ * `withdrawFromPresale`.
+ *
+ * Before v4 closed, a presale could be ended in three scenarios:
  * 1. Maximum ETH goal is reached (anyone can call)
  * 2. Minimum ETH goal is reached AND duration has expired (anyone can call)
  * 3. Minimum ETH goal is reached AND presale owner wants to end early (only presale owner can call)

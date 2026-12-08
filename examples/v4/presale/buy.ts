@@ -9,6 +9,10 @@ import { Clanker } from '../../../src/v4/index.js';
  *
  * This example demonstrates how to buy into an active presale with ETH.
  * You'll need an active presaleId from a previously started presale.
+ *
+ * Clanker v4 is closed to new launches, so a presale that has not ended cannot deploy its
+ * token. ETH bought in stays locked until you withdraw it (withdraw.ts) while the presale is
+ * active, or until the presale is marked failed three days after its end time (end.ts).
  */
 
 const CHAIN = base;

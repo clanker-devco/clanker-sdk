@@ -11,6 +11,9 @@ import { Clanker_PoolInitializationData_v4_1_abi } from '../../../src/abi/v4.1/C
 import { clankerTokenV4Converter } from '../../../src/config/clankerTokenV4.js';
 import { CLANKERS, FEE_CONFIGS, POOL_POSITIONS, WETH_ADDRESSES } from '../../../src/index.js';
 import { robinhood } from '../../../src/utils/chains/robinhood.js';
+import { stubVanityServer } from '../../vanityServer.js';
+
+const vanityRequests = stubVanityServer();
 
 test('basic', async () => {
   const admin = '0x746d5412345883b0a4310181DCca3002110967B3';
@@ -296,6 +299,10 @@ test('robinhood vanity', async () => {
 
   expect(tx.address).toEqual(CLANKERS.clanker_v4_robinhood.address);
   expect(tx.expectedAddress?.toLowerCase()).toEndWith('b07');
+  expect(vanityRequests).toHaveLength(1);
+  expect(vanityRequests[0]?.searchParams.get('deployer')).toEqual(
+    CLANKERS.clanker_v4_robinhood.address
+  );
   expect(tx.args?.[0]?.tokenConfig.salt).toMatch(/^0x[a-fA-F0-9]{64}$/);
   expect(tx.chainId).toEqual(robinhood.id);
 });

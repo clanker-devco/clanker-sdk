@@ -4,6 +4,9 @@ import { base } from 'viem/chains';
 import { Clanker_v3_1_abi } from '../../../src/abi/v3.1/Clanker.js';
 import { clankerTokenV3Converter } from '../../../src/config/clankerTokenV3.js';
 import { CLANKERS, WETH_ADDRESSES } from '../../../src/index.js';
+import { stubVanityServer } from '../../vanityServer.js';
+
+const vanityRequests = stubVanityServer();
 
 test('basic', async () => {
   const requestorAddress = '0x746d5412345883b0a4310181DCca3002110967B3';
@@ -53,6 +56,9 @@ test('basic', async () => {
   expect(tx.value).toEqual(0n);
   expect(tx.expectedAddress?.toLowerCase()).toEndWith('b07');
   expect(tx.chainId).toEqual(8453);
+  expect(vanityRequests).toHaveLength(1);
+  expect(vanityRequests[0]?.searchParams.get('deployer')).toEqual(CLANKERS.clanker_v3_1.address);
+  expect(vanityRequests[0]?.searchParams.get('suffix')).toEqual('0x4b07');
 });
 
 test('full', async () => {
