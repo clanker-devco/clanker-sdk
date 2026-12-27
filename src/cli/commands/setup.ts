@@ -17,6 +17,7 @@ const PUBLIC_RPCS: Record<string, string> = {
   monad: resolveChain('monad').rpcUrls.default.http[0],
   xlayer: resolveChain('xlayer').rpcUrls.default.http[0],
   arc: resolveChain('arc').rpcUrls.default.http[0],
+  ink: resolveChain('ink').rpcUrls.default.http[0],
 };
 
 export function registerSetupCommand(program: Command) {

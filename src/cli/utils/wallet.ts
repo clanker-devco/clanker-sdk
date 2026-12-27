@@ -47,13 +47,18 @@ function resolveTransport(opts: GlobalOpts, chainName: string, chain: Chain) {
   return rpcUrl ? http(rpcUrl) : http();
 }
 
+/** The `--chain` flag, then the chain that `setup` saved, then Base. */
+export function resolveChainName(opts: GlobalOpts): string {
+  return opts.chain || loadConfig().defaultChain || 'base';
+}
+
 export function resolveClients(opts: GlobalOpts): {
   chain: Chain;
   account: ReturnType<typeof privateKeyToAccount>;
   walletClient: WalletClient<Transport, Chain, Account>;
   publicClient: PublicClient;
 } {
-  const chainName = opts.chain || loadConfig().defaultChain || 'base';
+  const chainName = resolveChainName(opts);
   const chain = resolveChain(chainName);
   const transport = resolveTransport(opts, chainName, chain);
   const account = privateKeyToAccount(resolvePrivateKey(opts));
@@ -68,7 +73,7 @@ export function resolvePublicClient(opts: GlobalOpts): {
   chain: Chain;
   publicClient: PublicClient;
 } {
-  const chainName = opts.chain || loadConfig().defaultChain || 'base';
+  const chainName = resolveChainName(opts);
   const chain = resolveChain(chainName);
   const transport = resolveTransport(opts, chainName, chain);
   const publicClient = createPublicClient({ chain, transport }) as PublicClient;
