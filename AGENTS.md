@@ -14,11 +14,11 @@ clanker-sdk: the TypeScript SDK and CLI for Clanker tokens, published to npm as 
 
 ## Layout
 
-- Clients per version: `src/v3/`, `src/v4/` (with `src/v4/extensions/`), `src/v5/` (`launch.ts`, `config.ts`, `routes.ts`, `vanity.ts`). Legacy claims: `src/legacyFeeClaims/`. CLI: `src/cli/` (`commands/`, `utils/`).
+- Clients per version: `src/v3/`, `src/v4/` (with `src/v4/extensions/`), `src/v5/` (`launch.ts`, `config.ts`, `routes.ts`, `vanity.ts`). Legacy claims: `src/legacyFeeClaims/`. Launches of partner launchpads: `src/external/`. CLI: `src/cli/` (`commands/`, `utils/`).
 - ABIs: `src/abi/<version>/` (`v0` to `v5`, plus `v4.1.bsc`, `v4.1.mainnet`, `v4.1.monad`, `uniswap`, `legacyFeeClaims`).
 - Addresses: V3/V4 deployments in `CLANKERS` (`src/utils/clankers.ts`), V5 in `TAX_ADDRESSES` (`src/v5/addresses.ts`), token and WETH constants in `src/constants.ts`, chains viem lacks in `src/utils/chains/`.
 - Addresses and chain IDs come only from these files or official deployment docs. Never guess one.
-- Tests: `test/` by area (`v5/`, `tokens/v3`, `tokens/v4`, `fees/`, `cli/`, `extensions/`, `legacyFeeClaims/`). Examples: `examples/v5`, `examples/v4`, `examples/v3`, `examples/legacy`.
+- Tests: `test/` by area (`v5/`, `tokens/v3`, `tokens/v4`, `fees/`, `cli/`, `extensions/`, `legacyFeeClaims/`, `external/`). Examples: `examples/v5`, `examples/v4`, `examples/v3`, `examples/legacy`.
 
 ## Flow
 
@@ -31,9 +31,9 @@ clanker-sdk: the TypeScript SDK and CLI for Clanker tokens, published to npm as 
 ## Rules
 
 - Amounts are `bigint` (wei or raw token units). Never `number`, never assume 18 decimals.
-- Public API is the `exports` map in `package.json` (`.`, `./cli`, `./v3`, `./v4`, `./v5`, `./v4/extensions`, `./legacyFeeClaims`) and each entry's `index.ts`. Keep exports backward compatible; a removal or behavior break needs a major version and a `(Breaking)` CHANGELOG.md entry.
+- Public API is the `exports` map in `package.json` (`.`, `./cli`, `./v3`, `./v4`, `./v5`, `./v4/extensions`, `./legacyFeeClaims`, `./external`) and each entry's `index.ts`. Keep exports backward compatible; a removal or behavior break needs a major version and a `(Breaking)` CHANGELOG.md entry.
 - New entry points go in `package.json` `exports`, `tsup.config.ts` and, if documented, `typedoc.json` together.
-- Keep `README.md`, `docs/v5.md`, `examples/` and the usage skill in sync with API changes in the same PR.
+- Keep `README.md`, `docs/v5.md`, `docs/external.md`, `examples/` and the usage skill in sync with API changes in the same PR.
 - `viem` is a peer dependency; don't bundle another copy.
 - Commits: short lowercase messages (`feat: ...`, `fix: ...`), no AI attribution.
 - `.env` and `.env.local` hold private keys and RPC URLs and are git-ignored. Never commit them or print keys.
