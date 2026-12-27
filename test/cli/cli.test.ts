@@ -51,10 +51,11 @@ describe('CLI saved chain', () => {
         join(import.meta.dir, '../../src/cli/cli.ts'),
         ...args,
         '--json',
+        '--dry-run',
         'deploy',
         ...['--name', 'Example', '--symbol', 'EX'],
       ],
-      env: { ...process.env, HOME: home },
+      env: { ...process.env, HOME: home, PRIVATE_KEY: '' },
     });
     expect(`${stdout}${stderr}`).toContain(message);
   });
