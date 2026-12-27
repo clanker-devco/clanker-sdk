@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, mock, spyOn, test } from 'bun:test';
-import { mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Command } from 'commander';
@@ -34,6 +34,31 @@ import {
   salt,
   supply,
 } from '../v5/fixtures.js';
+
+// The real CLI entry, because the action tests below build their own program.
+describe('CLI saved chain', () => {
+  // Base Sepolia has no V5 contracts, so deploy names its chain before it needs a key or a network.
+  test.each([
+    [[], 'Chain base-sepolia has no Clanker V5 contracts.'],
+    [['--chain', 'unknown'], 'Unknown chain'],
+  ])('deploy with %j uses the saved chain unless --chain is set', (args, message) => {
+    const home = mkdtempSync(join(tmpdir(), 'clanker-cli-'));
+    mkdirSync(join(home, '.clanker'));
+    writeFileSync(join(home, '.clanker', 'config.json'), '{"defaultChain":"base-sepolia"}');
+    const { stdout, stderr } = Bun.spawnSync({
+      cmd: [
+        process.execPath,
+        join(import.meta.dir, '../../src/cli/cli.ts'),
+        ...args,
+        '--json',
+        'deploy',
+        ...['--name', 'Example', '--symbol', 'EX'],
+      ],
+      env: { ...process.env, HOME: home },
+    });
+    expect(`${stdout}${stderr}`).toContain(message);
+  });
+});
 
 // ---------------------------------------------------------------------------
 // Chain resolution

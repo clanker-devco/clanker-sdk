@@ -21,7 +21,7 @@ import {
   printSuccess,
 } from '../utils/output.js';
 import type { GlobalOpts } from '../utils/wallet.js';
-import { resolveClients } from '../utils/wallet.js';
+import { resolveChainName, resolveClients } from '../utils/wallet.js';
 
 interface DeployFlags extends GlobalOpts {
   name?: string;
@@ -499,11 +499,11 @@ export function registerDeployCommand(program: Command) {
     .action(async (_opts, command) => {
       const globalOpts = command.parent?.opts() as GlobalOpts;
       const localOpts = command.opts() as DeployFlags;
-      const opts = { ...globalOpts, ...localOpts };
+      const opts = { ...globalOpts, ...localOpts, chain: resolveChainName(globalOpts) };
       const jsonMode = opts.json ?? false;
 
       try {
-        const chainName = opts.chain || 'base';
+        const chainName = opts.chain;
         if (!TAX_ADDRESSES[resolveChain(chainName).id]) {
           throw new Error(
             `Chain ${chainName} has no Clanker V5 contracts. The CLI launches V5 tokens only. Use one of: ${V5_CHAINS.join(', ')}.`
