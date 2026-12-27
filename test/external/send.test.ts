@@ -215,6 +215,17 @@ describe('before the wallet request', () => {
     expect(sendMethodCount(wal)).toBe(0);
   });
 
+  test('returns ChainMismatch when the public chain has the predicted token', async () => {
+    const { client, pub, wal } = setupDefaultClient({ publicChain: null });
+    const prepared = await client.getDeployTransaction({ id: 'launch' });
+    pub.state.chainId = 8453;
+    pub.state.launchedTokens.add(TOKEN_A);
+
+    const res = await client.deploy(prepared);
+    expect(res.error?.data.rawName).toBe('ChainMismatch');
+    expect(sendMethodCount(wal)).toBe(0);
+  });
+
   test('returns ChainMismatch and WalletRequired only before the wallet request', async () => {
     // The checks just before the send see a wallet change during the simulation: no send request.
     for (const change of ['chain', 'account'] as const) {

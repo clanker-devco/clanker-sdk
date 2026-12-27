@@ -95,6 +95,11 @@ export type ConfirmationError = 'ReceiptUnavailable' | 'LaunchFailed' | 'LaunchU
 
 export type LaunchError<Code extends string> = ClankerError & {
   readonly data: { readonly rawName: Code };
+  /**
+   * The mined transaction, when a confirmation fails after it found the receipt. It differs from the
+   * sent hash when the wallet replaced the transaction. Save it, and confirm with it after a reload.
+   */
+  readonly minedHash?: Hex;
 };
 
 export type LaunchResult<Value, Code extends string> =

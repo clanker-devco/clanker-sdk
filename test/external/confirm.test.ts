@@ -745,9 +745,23 @@ describe('replacement', () => {
         expect(once).toBe(false);
         expect(first.error?.data.rawName).toBe('ReceiptUnavailable');
         expect(first.error?.data.label).toContain(REPLACEMENT_HASH);
+        expect(first.error?.minedHash).toBe(REPLACEMENT_HASH);
 
         pub.state.txs.delete(TX_HASH);
         pub.state.blockNumber = 102n;
+        // After a reload only the saved values are left, and the first hash is gone.
+        const reloaded = new ExternalClanker<TestInput>({
+          chainId: 84532,
+          publicClient: pub.client,
+          caller: CALLER,
+          adapter: createStubAdapter<TestInput>().adapter,
+          allowedTargets: [TARGET],
+        });
+        const lost = await reloaded.waitForTransaction(TX_HASH, { ...sent.request });
+        expect(lost.error?.data.rawName).toBe('ReceiptUnavailable');
+        expect(lost.error?.minedHash).toBeUndefined();
+        const found = await reloaded.waitForTransaction(REPLACEMENT_HASH, { ...sent.request });
+        expect(found.addresses).toEqual([TOKEN_A]);
         const minedReceipt = pub.state.receipts.get(REPLACEMENT_HASH);
         pub.state.receipts.delete(REPLACEMENT_HASH);
         const missing = await sent.waitForTransaction();

@@ -56,7 +56,11 @@ console.log(launch.addresses, launch.pages);
 
 - `deploySimulate(prepared)` runs the same call without a send and returns the gas.
 - `waitForTransaction(hash, savedRequest)` confirms a launch after a page reload. In JSON, save `value` as a decimal string and restore it with `BigInt`.
-- To sign with your own code, pass `caller` in place of `wallet`. Send `to`, `data` and `value` of the prepared launch without a change, then call `waitForTransaction(hash, prepared)`.
+- When a confirmation fails and `error.minedHash` is set, save that hash in place of the first one. A wallet speed-up changes the hash, and the first one can disappear.
+- To sign with your own code, pass `caller` in place of `wallet`:
+  1. Call `deploySimulate(prepared)` and stop on an error. The preparation does not check the launch contract, and a call to an address without code keeps the ETH.
+  2. Save the prepared launch, then check that the wallet has the account `caller` and the chain `chainId`.
+  3. Send `to`, `data` and `value` without a change, then call `waitForTransaction(hash, prepared)`.
 - `builderCodes: ['bc_...']` adds your own Base builder codes to the tag.
 - `launch.direct` is `false` when a smart wallet ran the launch through its own contract. The events prove the launch, but the SDK did not check the call bytes, the value or the tag.
 

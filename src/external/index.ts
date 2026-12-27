@@ -216,10 +216,12 @@ export class ExternalClanker<Input> {
     if (activeCalls.has(call))
       throw launchError('InvalidPreparation', `This launch is in progress. ${CHECK_WALLET}`);
     activeCalls.add(call);
+    // The connected accounts and the chain can change at any time, so check just before each send.
+    const recheck = () => this.checkCaller(launch);
     try {
+      // On another chain the simulation reads the wrong contracts, so check before it too.
+      await recheck();
       await this.simulate(launch);
-      // The connected accounts and the chain can change at any time, so check just before each send.
-      const recheck = () => this.checkCaller(launch);
       await recheck();
       return this.submission(await sendLaunch(wallet, launch, recheck), launch);
     } finally {
@@ -248,8 +250,9 @@ export class ExternalClanker<Input> {
         minedHash = receipt.transactionHash;
         confirmed = await confirmLaunch(receipt, launch, { publicClient, adapter });
         return confirmed;
-      } catch (error) {
-        return { error: toLaunchError(error, 'ReceiptUnavailable') };
+      } catch (cause) {
+        const error = toLaunchError(cause, 'ReceiptUnavailable');
+        return { error: minedHash ? Object.assign(error, { minedHash }) : error };
       }
     };
   }
