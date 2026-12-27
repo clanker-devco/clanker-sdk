@@ -13,6 +13,8 @@ From version 5, the SDK launches V5 tokens only. `deploy`, `deploySimulate`, and
 
 The full V5 reference is `docs/v5.md`.
 
+`clanker-sdk/external` sends the launches of a partner launchpad that has its own launch contract. See `docs/external.md`.
+
 ## Installation
 
 ```bash

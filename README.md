@@ -96,6 +96,8 @@ if (result.error) throw result.error;
 console.log(txHash, result.address);
 ```
 
+If you run your own launchpad with its own launch contract, use `clanker-sdk/external` to send its launches with the Clanker attribution tag. See [the external launch guide](./docs/external.md).
+
 ## Examples
 
 See [examples/v5](./examples/v5) for V5 examples.

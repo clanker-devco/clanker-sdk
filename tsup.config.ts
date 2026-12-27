@@ -10,6 +10,7 @@ export default defineConfig({
     'src/v5/index.ts',
     'src/v4/extensions/index.ts',
     'src/legacyFeeClaims/index.ts',
+    'src/external/index.ts',
     'src/cli/cli.ts',
     'src/cli/commands/deploy.ts',
     'src/cli/commands/rewards.ts',

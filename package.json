@@ -11,12 +11,13 @@
     "./v4": "./dist/v4/index.js",
     "./v5": "./dist/v5/index.js",
     "./v4/extensions": "./dist/v4/extensions/index.js",
-    "./legacyFeeClaims": "./dist/legacyFeeClaims/index.js"
+    "./legacyFeeClaims": "./dist/legacyFeeClaims/index.js",
+    "./external": "./dist/external/index.js"
   },
   "bin": {
     "clanker-sdk": "./dist/cli/cli.js"
   },
-  "files": ["dist", ".env.example", "README.md", "docs/v5.md"],
+  "files": ["dist", ".env.example", "README.md", "docs/v5.md", "docs/external.md"],
   "repository": {
     "type": "git",
     "url": "git+https://github.com/clanker-devco/clanker-sdk.git"
