@@ -195,6 +195,7 @@ const V5_PAIR_NAMES: Record<number, { native?: string; stable?: string }> = {
   4663: { native: 'ETH', stable: 'USDG' },
   [ARC_CHAIN_ID]: { stable: 'USDC' },
   [ELYSIUM_CHAIN_ID]: { native: 'HYPE', stable: 'USDC' },
+  57073: { native: 'ETH', stable: 'USDC' },
 };
 
 function v5PairChoices(chainName: string): { name: string; value: string }[] {

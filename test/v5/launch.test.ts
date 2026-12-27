@@ -596,6 +596,11 @@ describe('Stable routes', () => {
       143: { stable: '0x754704Bc059F8C67012fEd69BC8A327a5aafb603', fee: 3000 },
       196: { stable: '0xB6CEceAB302E2E4948951eE7843FC24E92933061', fee: 500 },
       4663: { stable: '0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168', fee: 100 },
+      57073: {
+        stable: '0x2D270e6886d130D724215A266106e6832161EAEd',
+        fee: 0x800000,
+        v4Pool: { tickSpacing: 1, hooks: '0xe449E013004DB4a5681E9622ca10c5Ba0eA610cc' },
+      },
     });
   });
 

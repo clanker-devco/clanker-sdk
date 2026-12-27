@@ -49,13 +49,13 @@ const swapXRouteAbi = [
 ] as const;
 
 const SWAP_TYPE_V3 = 1;
-const SWAP_TYPE_LAUNCH_POOL = 2;
+const SWAP_TYPE_V4 = 2;
 
 const launchPoolHop = (
   tokenIn: Address,
   { token, hook, tickSpacing }: Pick<TaxBuyRouteContext, 'token' | 'hook' | 'tickSpacing'>
 ) => ({
-  swapType: SWAP_TYPE_LAUNCH_POOL,
+  swapType: SWAP_TYPE_V4,
   tokenIn,
   tokenOut: token,
   poolAddress: zeroAddress,
@@ -80,13 +80,22 @@ export const BASE_USDC: Address = '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913';
 /**
  * The stable quote of each chain, and the V3 pool fee for the native coin to stable step.
  * The adapter accepts only pools of its own V3 factory, so each fee selects a pool of that factory.
+ * With `v4Pool`, the step uses that Uniswap v4 pool instead. The router approves the pool and its hook.
  */
-export const STABLE_ROUTES: Readonly<Record<number, { stable: Address; fee: number }>> = {
+export const STABLE_ROUTES: Readonly<
+  Record<number, { stable: Address; fee: number; v4Pool?: { tickSpacing: number; hooks: Address } }>
+> = {
   8453: { stable: BASE_USDC, fee: 500 },
   56: { stable: '0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d', fee: 100 },
   143: { stable: '0x754704Bc059F8C67012fEd69BC8A327a5aafb603', fee: 3000 },
   196: { stable: '0xB6CEceAB302E2E4948951eE7843FC24E92933061', fee: 500 },
   4663: { stable: '0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168', fee: 100 },
+  // The hook of this pool sets the fee of each swap.
+  57073: {
+    stable: '0x2D270e6886d130D724215A266106e6832161EAEd',
+    fee: 0x800000,
+    v4Pool: { tickSpacing: 1, hooks: '0xe449E013004DB4a5681E9622ca10c5Ba0eA610cc' },
+  },
 };
 
 const adapterAbi = parseAbi([
@@ -123,7 +132,7 @@ export function resolvePoolKey(
   return key;
 }
 
-/** The native coin goes through one V3 pool to the stable quote, then into the launch pool. */
+/** The native coin goes through one outside pool to the stable quote, then into the launch pool. */
 export function stableSwapXRoute(publicClient: PublicClient): TaxBuyRouteBuilder {
   return async (context) => {
     const { chainId, launchParams, adapter, poolKey } = context;
@@ -149,6 +158,22 @@ export function stableSwapXRoute(publicClient: PublicClient): TaxBuyRouteBuilder
       )
         throw new Error('Dev-buy poolKey must pair the native coin with the stable quote.');
     }
+    if (route.v4Pool && !poolKey)
+      return encodeAbiParameters(swapXRouteAbi, [
+        [
+          {
+            swapType: SWAP_TYPE_V4,
+            tokenIn: wrappedNative,
+            tokenOut: route.stable,
+            poolAddress: zeroAddress,
+            fee: route.fee,
+            tickSpacing: route.v4Pool.tickSpacing,
+            hooks: route.v4Pool.hooks,
+            hookData: '0x',
+          },
+          launchPoolHop(route.stable, context),
+        ],
+      ]);
     const fee = poolKey?.fee ?? route.fee;
     if (fee > maxExternalPoolFee)
       throw new Error('Dev-buy poolKey fee exceeds maxExternalPoolFee.');

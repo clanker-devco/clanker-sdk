@@ -49,6 +49,7 @@ describe('CLI chain utilities', () => {
     expect(CHAIN_NAMES).toContain('monad');
     expect(CHAIN_NAMES).toContain('robinhood');
     expect(CHAIN_NAMES).toContain('elysium');
+    expect(CHAIN_NAMES).toContain('ink');
     expect(CHAIN_NAMES).not.toContain('abstract');
   });
 
@@ -578,8 +579,8 @@ describe('CLI V5 action', () => {
       await expect(run([...flags, '--chain', chain])).rejects.toThrow('CLI exit');
       expect((errors.mock.calls[0]?.[0] as Error).message).toBe(
         chain === 'unknown'
-          ? 'Unknown chain "unknown". Supported: base, base-sepolia, arbitrum, ethereum, bsc, unichain, monad, robinhood, xlayer, arc, elysium'
-          : 'Chain base-sepolia has no Clanker V5 contracts. The CLI launches V5 tokens only. Use one of: base, arbitrum, ethereum, bsc, unichain, monad, robinhood, xlayer, arc, elysium.'
+          ? 'Unknown chain "unknown". Supported: base, base-sepolia, arbitrum, ethereum, bsc, unichain, monad, robinhood, xlayer, arc, elysium, ink'
+          : 'Chain base-sepolia has no Clanker V5 contracts. The CLI launches V5 tokens only. Use one of: base, arbitrum, ethereum, bsc, unichain, monad, robinhood, xlayer, arc, elysium, ink.'
       );
       expect(clients).toHaveBeenCalledTimes(0);
       expect(prompt).not.toHaveBeenCalled();
@@ -744,6 +745,7 @@ describe('CLI V5 action', () => {
         'xlayer',
         'arc',
         'elysium',
+        'ink',
       ]);
       expect(questions(1).map((q) => q.name)).toEqual([
         'pairedToken',
@@ -910,6 +912,7 @@ describe('CLI V5 action', () => {
         'robinhood',
         'xlayer',
         'arc',
+        'ink',
       ])('%s offers its stable quote', async (chain) => {
         answerWith({
           chain,
