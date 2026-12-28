@@ -126,6 +126,7 @@ const WRAPPED_NATIVE: Readonly<Record<number, Address | undefined>> = {
   ...WETH_ADDRESSES,
   196: '0xe538905cf8410324e03A5A23C1c177a474D59b2b',
   [elysium.id]: ELYSIUM_WHYPE_ADDRESS,
+  57073: '0x4200000000000000000000000000000000000006',
 };
 
 // A viem error message can hold the whole call data. `ClankerError.error` keeps the full error.

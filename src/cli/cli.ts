@@ -26,7 +26,10 @@ program
   .name('clanker')
   .description('Deploy and manage tokens on EVM chains')
   .version(VERSION)
-  .option('--chain <name>', `target chain (${CHAIN_NAMES.join(', ')})`, 'base')
+  .option(
+    '--chain <name>',
+    `target chain (${CHAIN_NAMES.join(', ')}). Default: the chain saved by setup, or base`
+  )
   .option('--rpc <url>', 'custom RPC URL')
   .option('--private-key <key>', 'wallet private key (or set PRIVATE_KEY env)')
   .option('--json', 'output machine-readable JSON', false)

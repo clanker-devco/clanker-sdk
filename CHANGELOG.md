@@ -1,5 +1,10 @@
 # Clanker SDK - Changelog
 
+5.2.0
+- (Chain) Add Ink (chain id 57073) to `clanker-sdk/v5`, with the default Tax addresses. Use the `ink` chain from `viem/chains`.
+- (Feature) `clanker-sdk deploy --chain ink` launches with ETH or USDC, with an optional dev buy. A USDC dev buy goes through a Uniswap v4 pool. A USD₮0 dev buy needs a custom route.
+- (Fix) Without `--chain`, the CLI uses the chain that `clanker-sdk setup` saved. Before, it always used Base.
+
 5.1.1
 - (Fix) Clanker v4 is closed to new launches. Existing v4 tokens keep trading and claiming fees. A v4 factory revert with `Deprecated()` now reads "This Clanker factory is closed to new launches. Use Clanker V5." instead of "Something went wrong". The presale ABI includes the error, so an `endPresale` revert decodes too.
 - (Docs) A v4 presale cannot deploy its token any more: `endPresale` reverts until three days after the end time, then marks the presale failed so buyers withdraw with `withdrawFromPresale`. The presale examples and docs say so, `end-early.ts` is removed, and `claim.ts` refunds a failed presale with `withdrawFromPresale`.

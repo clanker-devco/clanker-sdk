@@ -67,6 +67,13 @@ export const TAX_ADDRESSES: Readonly<Record<number, Readonly<TaxAddressConfig>>>
     tokenDeployer: '0xE76c413b26c7006CF3ac747b46A8F05E0Ccf3287',
     dividendClaimHelper: '0xdb525d50c70b9303115bA19503761756136d2B49',
   },
+  57073: {
+    factory: '0xcA111dcdd2cE924c3378d6514fDCbC46217bcA16',
+    hook: '0x9A935223eabd30b00fA680a5F3F8e7485e26aacC',
+    escrow: '0xFBB6e837A2eA96d6b4beb4788c2749Cf34A997e7',
+    tokenDeployer: '0xE76c413b26c7006CF3ac747b46A8F05E0Ccf3287',
+    dividendClaimHelper: '0xdb525d50c70b9303115bA19503761756136d2B49',
+  },
   1: {
     factory: '0xcA111dcdd2cE924c3378d6514fDCbC46217bcA16',
     hook: '0x486Cb719652974B5143a1Ae34003de8428a2EAcc',

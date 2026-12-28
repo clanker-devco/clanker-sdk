@@ -142,6 +142,7 @@ test.each([
   ['xlayer', 196, 'https://www.oklink.com/xlayer/tx/0xabc'],
   ['arc', 5042, 'https://explorer.arc.io/tx/0xabc'],
   ['elysium', 99901, 'https://elysium.kinetiq.xyz/tx/0xabc'],
+  ['ink', 57073, 'https://explorer.inkonchain.com/tx/0xabc'],
 ] as const)('the CLI resolves %s and its explorer', (name, id, url) => {
   expect(CHAIN_NAMES).toContain(name);
   expect(resolveChain(name).id).toBe(id);
@@ -249,4 +250,84 @@ test('elysium keeps the USDC reward currency and maps WHYPE to the native coin',
   expect((await rewards(ELYSIUM_WHYPE_ADDRESS)).args[1]).toBe(
     '0x0000000000000000000000000000000000000000'
   );
+});
+
+test('ink launches with the ETH and USDC quotes and maps WETH to the native coin', async () => {
+  const usdc = '0x2D270e6886d130D724215A266106e6832161EAEd';
+  const native = '0x0000000000000000000000000000000000000000';
+  const mocks = mockClients({
+    tokenDeployer: releaseDeployer,
+    hook: '0x9A935223eabd30b00fA680a5F3F8e7485e26aacC',
+  });
+  Object.assign(mocks.publicClient, { chain: { id: 57073 } });
+  for (const [pairedToken, quote] of [
+    ['WETH', native],
+    [usdc, usdc],
+  ] as const) {
+    const tx = await buildTaxLaunch(
+      buildV5Config({ name: 'Example', symbol: 'EX', chain: 'ink', pairedToken }),
+      { caller, chainId: 57073, publicClient: mocks.publicClient }
+    );
+    expect(tx.functionName).toBe('createLaunch');
+    expect(tx.address).toBe('0xcA111dcdd2cE924c3378d6514fDCbC46217bcA16');
+    expect(tx.args[0].quoteToken).toBe(quote);
+  }
+  const reward = await new Clanker({
+    publicClient: mocks.publicClient,
+  }).getAvailableRewardsTransaction({
+    token: '0x4200000000000000000000000000000000000006',
+    rewardRecipient: caller,
+  });
+  expect(reward.args[1]).toBe(native);
+});
+
+test('an ink USDC dev buy goes through the approved v4 pool, or through a V3 pool that poolKey selects', async () => {
+  const usdc = '0x2D270e6886d130D724215A266106e6832161EAEd';
+  const weth = '0x4200000000000000000000000000000000000006';
+  const zero = '0x0000000000000000000000000000000000000000';
+  const pool = '0x5555555555555555555555555555555555555555';
+  const hook = '0x9A935223eabd30b00fA680a5F3F8e7485e26aacC';
+  const mocks = mockClients({
+    tokenDeployer: releaseDeployer,
+    hook,
+    wrappedNative: weth,
+    uniswapV3Factory: '0x640887A9ba3A9C53Ed27D0F7e8246A4F933f3424',
+    maxExternalPoolFee: 10000,
+    getPool: pool,
+    feeAmountTickSpacing: 10,
+  });
+  Object.assign(mocks.publicClient, { chain: { id: 57073 } });
+  const firstHop = async (poolKey?: {
+    currency0: `0x${string}`;
+    currency1: `0x${string}`;
+    fee: number;
+    tickSpacing: number;
+    hooks: `0x${string}`;
+  }) => {
+    const tx = await buildTaxLaunch(
+      {
+        name: 'Example',
+        symbol: 'EX',
+        pool: { pairedToken: usdc },
+        devBuy: { ethAmount: '0.001', minAmountOut: 1n, poolKey },
+      },
+      { caller, chainId: 57073, publicClient: mocks.publicClient }
+    );
+    const [first, last] = decodeSwapXRoute(tx.args[1]?.routeData ?? '0x');
+    expect(last).toMatchObject({ swapType: 2, tokenIn: usdc, tokenOut: predicted, hooks: hook });
+    return first;
+  };
+  expect(await firstHop()).toEqual({
+    swapType: 2,
+    tokenIn: weth,
+    tokenOut: usdc,
+    poolAddress: zero,
+    fee: 0x800000,
+    tickSpacing: 1,
+    hooks: '0xe449E013004DB4a5681E9622ca10c5Ba0eA610cc',
+    hookData: '0x',
+  });
+  expect(
+    await firstHop({ currency0: zero, currency1: usdc, fee: 500, tickSpacing: 10, hooks: zero })
+  ).toMatchObject({ swapType: 1, poolAddress: pool, fee: 500, hooks: zero });
 });
